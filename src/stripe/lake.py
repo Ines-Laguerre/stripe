@@ -24,6 +24,11 @@ def to_csv(rows: list[dict[str, str]]) -> str:
     return buffer.getvalue()
 
 
+def from_csv(text: str) -> list[dict[str, str]]:
+    """Parse CSV text with a header into rows."""
+    return list(csv.DictReader(io.StringIO(text)))
+
+
 def write_csv(
     s3: BaseClient, bucket: str, key: str, rows: list[dict[str, str]]
 ) -> None:
@@ -35,3 +40,9 @@ def write_csv(
         ContentType="text/csv",
     )
     logger.info("%s : %d lignes envoyées", key, len(rows))
+
+
+def read_csv(s3: BaseClient, bucket: str, key: str) -> list[dict[str, str]]:
+    """Download a CSV object and return its rows."""
+    body = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
+    return from_csv(body.decode("utf-8"))

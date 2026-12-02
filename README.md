@@ -24,8 +24,6 @@ Ce dépôt déploie ce lac.
 - impose et vérifie ses réglages : accès public bloqué, chiffrement SSE-S3, versioning ;
 - dépose des transactions fictives dans `raw/`, puis leur version nettoyée dans `clean/`.
 
-Développement en cours : le bucket et le dépôt des transactions dans `raw/` sont en place ; leur nettoyage vers `clean/` arrive ensuite.
-
 ## Prérequis
 
 - Python 3.12 ou plus récent et [uv](https://docs.astral.sh/uv/)
@@ -59,7 +57,7 @@ uv run python -c "import secrets; print(secrets.token_hex(3))"
 
 ## Utilisation
 
-Déployer le lac : le bucket est créé s'il n'existe pas, ses réglages sont imposés et vérifiés, puis les transactions du jour sont déposées dans `raw/`.
+Déployer le lac : le bucket est créé s'il n'existe pas, ses réglages sont imposés et vérifiés, les transactions du jour sont déposées dans `raw/`, puis nettoyées et écrites dans `clean/`.
 
 ```bash
 uv run --env-file .env stripe deploy
@@ -71,9 +69,11 @@ Accès public bloqué : vérifié
 Chiffrement SSE-S3 : vérifié
 Versioning activé : vérifié
 raw/transactions/date=2026-12-01/transactions.csv : 100 lignes envoyées
+clean/transactions/date=2026-12-01/transactions.csv : 97 lignes envoyées
+3 lignes rejetées : 1 montant invalide, 1 devise manquante, 1 doublon
 ```
 
-La commande peut être relancée sans risque : un bucket existant n'est pas recréé (« existe déjà ») et le fichier de transactions est réécrit sous la même clé, l'ancienne version restant conservée par le versioning.
+La commande peut être relancée sans risque : un bucket existant n'est pas recréé (« existe déjà ») et les fichiers de transactions sont réécrits sous la même clé, les anciennes versions restant conservées par le versioning.
 
 Supprimer le lac, toutes versions comprises :
 
@@ -89,7 +89,19 @@ Les transactions sont fictives et générées avec une graine fixe : chaque lanc
 - les adresses IP appartiennent aux plages réservées à la documentation (RFC 5737) ;
 - trois défauts sont introduits volontairement (un doublon, un montant négatif, une devise vide) pour l'étape de nettoyage.
 
-Les fichiers sont partitionnés par date : `raw/transactions/date=AAAA-MM-JJ/transactions.csv`.
+`raw/` et `clean/` ont la même structure, partitionnée par date : `<couche>/transactions/date=AAAA-MM-JJ/transactions.csv`.
+
+## Nettoyage (`raw/` → `clean/`)
+
+Le nettoyage relit le fichier brut stocké dans `raw/` et applique trois règles :
+
+| Règle | Objectif |
+|---|---|
+| Suppression des doublons d'identifiant | Intégrité : une transaction n'est comptée qu'une fois |
+| Rejet des montants nuls ou négatifs et des devises vides | Qualité des données chargées dans l'entrepôt |
+| Troncature de l'IP au réseau (`192.0.2.45` → `192.0.2.0`) | Minimisation des données personnelles (RGPD) |
+
+Les rejets sont comptés par motif. Le fichier brut n'est jamais modifié.
 
 ## Tests
 
