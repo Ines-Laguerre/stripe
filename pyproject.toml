@@ -1,7 +1,7 @@
 [project]
 name = "stripe"
 version = "0.1.0"
-description = "Add your description here"
+description = "Déploiement du lac de données S3 de l'architecture Stripe"
 readme = "README.md"
 authors = [
     { name = "Inès Laguerre", email = "218812867+Ines-Laguerre@users.noreply.github.com" }

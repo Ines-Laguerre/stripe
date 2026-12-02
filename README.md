@@ -17,6 +17,7 @@ L'architecture répond à cinq besoins :
 Chaque nuit, les données des bases de production sont extraites vers le lac S3 :
 d'abord brutes dans `raw/`, puis nettoyées dans `clean/`, avant d'être chargées dans Redshift.
 Ce dépôt déploie ce lac.
+Les choix techniques, les options écartées et les limites de cette démonstration sont justifiés dans [l'ADR 001](docs/adr/001-lac-de-donnees-s3.md).
 
 ## Ce que fait le déploiement
 
@@ -36,6 +37,14 @@ uv sync
 ```
 
 ## Configuration
+
+Créer le profil AWS CLI local, avec les clés d'accès d'un utilisateur IAM disposant des droits S3 :
+
+```bash
+aws configure --profile stripe-demo
+```
+
+Puis créer le fichier d'environnement :
 
 ```bash
 cp .env.example .env
