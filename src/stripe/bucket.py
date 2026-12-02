@@ -79,3 +79,18 @@ def deploy_bucket(s3: BaseClient, bucket: str, region: str) -> None:
     ensure_bucket(s3, bucket, region)
     apply_settings(s3, bucket)
     verify_settings(s3, bucket)
+
+
+def delete_bucket(s3: BaseClient, bucket: str) -> None:
+    """Delete every object version and delete marker, then the bucket."""
+    if not bucket_exists(s3, bucket):
+        logger.info("Bucket %s absent, rien à supprimer", bucket)
+        return
+    paginator = s3.get_paginator("list_object_versions")
+    for page in paginator.paginate(Bucket=bucket):
+        entries = page.get("Versions", []) + page.get("DeleteMarkers", [])
+        objects = [{"Key": e["Key"], "VersionId": e["VersionId"]} for e in entries]
+        if objects:
+            s3.delete_objects(Bucket=bucket, Delete={"Objects": objects})
+    s3.delete_bucket(Bucket=bucket)
+    logger.info("Bucket %s supprimé", bucket)
