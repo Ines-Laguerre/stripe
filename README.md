@@ -38,6 +38,14 @@ uv sync
 
 ## Configuration
 
+Créer le profil AWS CLI local, avec les clés d'accès d'un utilisateur IAM disposant des droits S3 :
+
+```bash
+aws configure --profile stripe-demo
+```
+
+Puis créer le fichier d'environnement :
+
 ```bash
 cp .env.example .env
 ```
