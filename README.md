@@ -24,7 +24,7 @@ Ce dépôt déploie ce lac.
 - impose et vérifie ses réglages : accès public bloqué, chiffrement SSE-S3, versioning ;
 - dépose des transactions fictives dans `raw/`, puis leur version nettoyée dans `clean/`.
 
-Développement en cours : seule la configuration est en place pour l'instant.
+Développement en cours : la création, la vérification et la suppression du bucket sont en place ; le dépôt des transactions dans `raw/` et `clean/` arrive ensuite.
 
 ## Prérequis
 
@@ -53,6 +53,29 @@ uv run python -c "import secrets; print(secrets.token_hex(3))"
 |---|---|
 | `AWS_PROFILE` | Profil AWS CLI local à utiliser |
 | `LAKE_BUCKET` | Nom du bucket, unique au monde et fixe |
-| `LAKE_REGION` | Région AWS (`eu-west-3`, Paris) |
+| `LAKE_REGION` | Région AWS (`eu-north-1`, Stockholm) |
 
 `.env` n'est jamais versionné. Aucun identifiant AWS ne figure dans le code.
+
+## Utilisation
+
+Déployer le lac : le bucket est créé s'il n'existe pas, puis ses réglages sont imposés et vérifiés.
+
+```bash
+uv run --env-file .env stripe deploy
+```
+
+```
+Bucket stripe-lake-xxxxxx créé (eu-north-1)
+Accès public bloqué : vérifié
+Chiffrement SSE-S3 : vérifié
+Versioning activé : vérifié
+```
+
+La commande peut être relancée sans risque : un bucket existant n'est pas recréé (« existe déjà »).
+
+Supprimer le lac, toutes versions comprises :
+
+```bash
+uv run --env-file .env stripe destroy
+```
