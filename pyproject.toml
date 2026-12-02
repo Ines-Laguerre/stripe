@@ -7,7 +7,9 @@ authors = [
     { name = "Inès Laguerre", email = "218812867+Ines-Laguerre@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "boto3>=1.44.17",
+]
 
 [project.scripts]
 stripe = "stripe:main"
@@ -15,3 +17,9 @@ stripe = "stripe:main"
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
